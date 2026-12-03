@@ -25,8 +25,8 @@ const setup = () => {
 
   const speed = 20;
   const matrix = getEmptyMatrix(grid.rows, grid.cols);
-  matrix[8][7] = true;
-  matrix[7][7] = true;
+  matrix[8][6] = true;
+  matrix[7][6] = true;
 
   const block = {
     shape: [
