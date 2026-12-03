@@ -17,13 +17,13 @@ const setup = () => {
     title: "tetris",
   };
 
-  const size = 25;
+  const size = 50;
   const grid = {
-    rows: 20,
-    cols: 20,
+    rows: 10,
+    cols: 10,
   };
 
-  const speed = 20;
+  const speed = 60;
   const matrix = getEmptyMatrix(grid.rows, grid.cols);
 
   const block = {

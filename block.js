@@ -54,9 +54,14 @@ const rotateMatrix = (matrix) => {
 
 const updateBlock = (cf, speed, block, matrix) => {
   if (r.IsKeyPressed(r.KEY_UP)) {
+    const newShape = rotateMatrix(block.shape);
+    const min = Math.min(matrix[0].length, block.col + newShape[0].length);
+    const offset = min - (block.col + newShape[0].length);
+
     return {
       ...block,
-      shape: rotateMatrix(block.shape),
+      col: block.col + offset,
+      shape: newShape,
     };
   }
 
