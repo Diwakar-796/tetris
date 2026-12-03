@@ -17,22 +17,17 @@ const setup = () => {
     title: "tetris",
   };
 
-  const size = 50;
+  const size = 25;
   const grid = {
-    rows: 10,
-    cols: 10,
+    rows: 20,
+    cols: 20,
   };
 
   const speed = 20;
   const matrix = getEmptyMatrix(grid.rows, grid.cols);
-  matrix[8][6] = true;
-  matrix[7][6] = true;
 
   const block = {
-    shape: [
-      [0, 1, 1],
-      [1, 1, 0],
-    ],
+    shape: [[1, 1, 1, 1]],
     row: 0,
     col: 4,
   };
@@ -48,12 +43,12 @@ const update = (world) => {
 
   world.block = updateBlock(cf, speed, block, matrix);
   if (!shouldMoveDown(block, matrix)) {
-    updateMatrix(block, matrix);
+    world.matrix = updateMatrix(block, matrix);
 
     world.block = {
       shape: [
-        [0, 1, 1],
-        [1, 1, 0],
+        [0, 1, 0],
+        [1, 1, 1],
       ],
       row: 0,
       col: 4,

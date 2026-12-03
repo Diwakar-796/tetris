@@ -18,7 +18,7 @@ const getEmptyArray = (range) => {
   return arr;
 };
 
-function updateMatrix(block, matrix) {
+const updateMatrix = (block, matrix) => {
   const { shape, row, col } = block;
 
   for (let i = 0; i < shape.length; i++) {
@@ -28,7 +28,9 @@ function updateMatrix(block, matrix) {
       }
     }
   }
-}
+
+  return matrix;
+};
 
 const drawMatrix = (matrix, size) => {
   for (let col = 0; col < matrix.length; col++) {

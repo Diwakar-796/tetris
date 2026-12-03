@@ -39,7 +39,27 @@ const shouldMoveRight = (block, matrix) => {
   return true;
 };
 
+const rotateMatrix = (matrix) => {
+  const newMatrix = [];
+  for (let i = 0; i < matrix[0].length; i++) {
+    const arr = [];
+    for (let j = 0; j < matrix.length; j++) {
+      arr.push(matrix[matrix.length - j - 1][i]);
+    }
+    newMatrix.push(arr);
+  }
+
+  return newMatrix;
+};
+
 const updateBlock = (cf, speed, block, matrix) => {
+  if (r.IsKeyPressed(r.KEY_UP)) {
+    return {
+      ...block,
+      shape: rotateMatrix(block.shape),
+    };
+  }
+
   if (cf % speed === 0 && shouldMoveDown(block, matrix)) {
     block.row += 1;
   }
