@@ -18,6 +18,18 @@ const getEmptyArray = (range) => {
   return arr;
 };
 
+function updateMatrix(block, matrix) {
+  const { shape, row, col } = block;
+
+  for (let i = 0; i < shape.length; i++) {
+    for (let j = 0; j < shape[0].length; j++) {
+      if (shape[i][j] === 1) {
+        matrix[row + i][col + j] = true;
+      }
+    }
+  }
+}
+
 const drawMatrix = (matrix, size) => {
   for (let col = 0; col < matrix.length; col++) {
     for (let row = 0; row < matrix[0].length; row++) {
@@ -33,5 +45,6 @@ const drawMatrix = (matrix, size) => {
 module.exports = {
   getEmptyArray,
   getEmptyMatrix,
+  updateMatrix,
   drawMatrix,
 };

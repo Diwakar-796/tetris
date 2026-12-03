@@ -12,13 +12,12 @@ const isMovementPossible = (shape, matrix, row, col) => {
   return true;
 };
 
-function shouldMoveDown(cf, speed, matrix, block) {
+const shouldMoveDown = (block, matrix) => {
   return (
-    (cf % speed === 0 || r.IsKeyPressed(r.KEY_DOWN)) &&
     matrix.length > block.shape.length + block.row &&
     isMovementPossible(block.shape, matrix, block.row + 1, block.col)
   );
-}
+};
 
 const shouldMoveLeft = (block, matrix) => {
   const { shape, row, col } = block;
@@ -41,7 +40,7 @@ const shouldMoveRight = (block, matrix) => {
 };
 
 const updateBlock = (cf, speed, block, matrix) => {
-  if (shouldMoveDown(cf, speed, matrix, block)) {
+  if (cf % speed === 0 && shouldMoveDown(block, matrix)) {
     block.row += 1;
   }
 
