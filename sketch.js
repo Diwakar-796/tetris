@@ -33,7 +33,7 @@ const setup = () => {
 
   const matrix = getEmptyMatrix(grid.rows, grid.cols);
 
-  const row = -1;
+  const row = 0;
   const col = Math.floor(grid.cols / 2) - 1;
   const block = getRandomBlock(row, col);
 
