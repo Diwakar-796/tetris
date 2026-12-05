@@ -82,6 +82,7 @@ const updateBlock = (cf, speed, block, matrix) => {
           const tempCol = newCol + cOffset;
 
           if (tempCol < 0) return block;
+          if (tempRow < 0) return block;
 
           for (let k = tempRow; k < rotatedShape.length + tempRow; k++) {
             for (let l = tempCol; l < rotatedShape[0].length + tempCol; l++) {

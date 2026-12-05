@@ -18,6 +18,21 @@ const getEmptyArray = (range) => {
   return arr;
 };
 
+const isRowFull = (matrix) => {
+  let i = 0;
+  while (i < matrix.length) {
+    if (matrix[i].every((n) => n)) {
+      matrix.splice(i, 1);
+      matrix.unshift(getEmptyArray(matrix[0].length));
+      i--;
+    }
+
+    i++;
+  }
+
+  return matrix;
+};
+
 const updateMatrix = (block, matrix) => {
   const { shape, row, col } = block;
 
@@ -29,16 +44,7 @@ const updateMatrix = (block, matrix) => {
     }
   }
 
-  let i = 0;
-  while (i < matrix.length) {
-    if (matrix[i].every((n) => n)) {
-      matrix.splice(i, 1);
-      matrix.unshift(getEmptyArray(matrix[0].length));
-      i--;
-    }
-
-    i++;
-  }
+  matrix = isRowFull(matrix);
 
   return matrix;
 };

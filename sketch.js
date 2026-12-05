@@ -18,8 +18,8 @@ const setup = () => {
   };
 
   const grid = {
-    rows: 15,
-    cols: 15,
+    rows: 10,
+    cols: 10,
   };
 
   const size = window.width / grid.rows;
@@ -34,15 +34,27 @@ const setup = () => {
   };
 
   const isPause = false;
+  const isGameOver = false;
 
   createWindow(window);
 
-  const world = { window, size, grid, speed, matrix, block, isPause };
+  const world = {
+    window,
+    size,
+    grid,
+    speed,
+    matrix,
+    block,
+    isPause,
+    isGameOver,
+  };
   return world;
 };
 
 const update = (world) => {
   const { speed, matrix, block, cf } = world;
+
+  if (world.isGameOver) return;
 
   if (r.IsKeyPressed(r.KEY_P) || r.IsKeyPressed(r.KEY_SPACE)) {
     world.isPause = !world.isPause;
@@ -59,6 +71,12 @@ const update = (world) => {
       col: 4,
     };
   }
+
+  if (matrix[0].some((n) => n)) world.isGameOver = true;
+};
+
+const drawIsGameOver = (isGameOver) => {
+  if (isGameOver) r.DrawText("Game Over", 100, 100, 40, r.BLACK);
 };
 
 const draw = (world) => {
@@ -70,6 +88,8 @@ const draw = (world) => {
   drawMatrix(matrix, size);
   drawBlock(block, size);
   drawGrid(grid, size, window);
+
+  drawIsGameOver(world.isGameOver);
 
   r.EndDrawing();
 };
