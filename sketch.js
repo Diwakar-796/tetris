@@ -1,7 +1,12 @@
 const r = require("raylib");
 const { drawGrid } = require("./grid.js");
 const { getEmptyMatrix, updateMatrix, drawMatrix } = require("./matrix.js");
-const { updateBlock, drawBlock, shouldMoveDown } = require("./block.js");
+const {
+  getRandomBlock,
+  updateBlock,
+  drawBlock,
+  shouldMoveDown,
+} = require("./block.js");
 
 const createWindow = (window) => {
   r.SetTraceLogLevel(r.LOG_NONE);
@@ -12,28 +17,26 @@ const createWindow = (window) => {
 const setup = () => {
   const window = {
     width: 500,
-    height: 500,
+    height: 750,
     fps: 60,
     title: "tetris",
   };
 
   const grid = {
-    rows: 10,
+    rows: 15,
     cols: 10,
   };
 
-  const size = window.width / grid.rows;
+  const size = 50;
 
   const speed = 20;
+
   const matrix = getEmptyMatrix(grid.rows, grid.cols);
 
-  const block = {
-    shape: [[1, 1, 1, 1]],
-    row: 0,
-    col: 4,
-  };
+  const row = -1;
+  const col = Math.floor(grid.cols / 2) - 1;
+  const block = getRandomBlock(row, col);
 
-  const isPause = false;
   const isGameOver = false;
 
   createWindow(window);
@@ -44,32 +47,24 @@ const setup = () => {
     grid,
     speed,
     matrix,
+    row,
+    col,
     block,
-    isPause,
     isGameOver,
   };
   return world;
 };
 
 const update = (world) => {
-  const { speed, matrix, block, cf } = world;
+  const { speed, matrix, block, row, col, cf } = world;
 
   if (world.isGameOver) return;
-
-  if (r.IsKeyPressed(r.KEY_P) || r.IsKeyPressed(r.KEY_SPACE)) {
-    world.isPause = !world.isPause;
-  }
-  if (world.isPause) return;
 
   world.block = updateBlock(cf, speed, block, matrix);
   if (!shouldMoveDown(block, matrix)) {
     world.matrix = updateMatrix(block, matrix);
 
-    world.block = {
-      shape: [[1, 1, 1]],
-      row: 0,
-      col: 4,
-    };
+    world.block = getRandomBlock(row, col);
   }
 
   if (matrix[0].some((n) => n)) world.isGameOver = true;
@@ -82,8 +77,10 @@ const drawIsGameOver = (isGameOver) => {
 const draw = (world) => {
   const { window, size, grid, matrix, block } = world;
 
+  const bgColor = { r: 50, g: 50, b: 50, a: 150 };
+
   r.BeginDrawing();
-  r.ClearBackground(r.WHITE);
+  r.ClearBackground(bgColor);
 
   drawMatrix(matrix, size);
   drawBlock(block, size);

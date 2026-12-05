@@ -1,5 +1,36 @@
 const r = require("raylib");
 
+const getRandomShape = () => {
+  const shapes = [
+    [[1], [1]],
+    [[1], [1], [1], [1]],
+    [
+      [1, 1],
+      [1, 1],
+    ],
+    [
+      [1, 1, 1],
+      [0, 1, 0],
+    ],
+    [
+      [1, 1, 0],
+      [0, 1, 1],
+    ],
+    [
+      [1, 1, 1],
+      [0, 0, 1],
+    ],
+  ];
+
+  const idx = Math.floor(Math.random() * shapes.length);
+  return shapes[idx];
+};
+
+const getRandomBlock = (row, col) => {
+  const shape = getRandomShape();
+  return { row, col, shape };
+};
+
 const isMovementPossible = (shape, matrix, row, col) => {
   for (let i = 0; i < shape.length; i++) {
     for (let j = 0; j < shape[0].length; j++) {
@@ -138,4 +169,4 @@ const drawBlock = (block, size) => {
   }
 };
 
-module.exports = { updateBlock, drawBlock, shouldMoveDown };
+module.exports = { getRandomBlock, updateBlock, drawBlock, shouldMoveDown };

@@ -16,7 +16,7 @@ const drawHorizontalLines = (grid, size, window) => {
 const drawVerticalLines = (grid, size, window) => {
   for (let col = 0; col <= grid.cols; col++) {
     const startPos = { x: col * size, y: 0 };
-    const endPos = { x: col * size, y: window.height };
+    const endPos = { x: col * size, y: size * grid.rows };
     r.DrawLineEx(startPos, endPos, 1, r.BLACK);
   }
 };
