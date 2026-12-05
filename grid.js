@@ -8,7 +8,7 @@ const drawGrid = (grid, size, window) => {
 const drawHorizontalLines = (grid, size, window) => {
   for (let row = 0; row <= grid.rows; row++) {
     const startPos = { x: 0, y: row * size };
-    const endPos = { x: window.width, y: row * size };
+    const endPos = { x: size * grid.cols, y: row * size };
     r.DrawLineEx(startPos, endPos, 1, r.BLACK);
   }
 };

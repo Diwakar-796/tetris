@@ -1,6 +1,6 @@
 const r = require("raylib");
-const { getEmptyMatrix, updateMatrix, drawMatrix } = require("./matrix.js");
 const { drawGrid } = require("./grid.js");
+const { getEmptyMatrix, updateMatrix, drawMatrix } = require("./matrix.js");
 const { updateBlock, drawBlock, shouldMoveDown } = require("./block.js");
 
 const createWindow = (window) => {
@@ -24,11 +24,11 @@ const setup = () => {
 
   const size = window.width / grid.rows;
 
-  const speed = 60;
+  const speed = 20;
   const matrix = getEmptyMatrix(grid.rows, grid.cols);
 
   const block = {
-    shape: [[1, 1, 1, 1, 1, 1, 1]],
+    shape: [[1, 1, 1, 1]],
     row: 0,
     col: 4,
   };
@@ -54,10 +54,7 @@ const update = (world) => {
     world.matrix = updateMatrix(block, matrix);
 
     world.block = {
-      shape: [
-        [1, 1, 1],
-        [0, 1, 0],
-      ],
+      shape: [[1, 1, 1]],
       row: 0,
       col: 4,
     };

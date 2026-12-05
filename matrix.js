@@ -29,6 +29,17 @@ const updateMatrix = (block, matrix) => {
     }
   }
 
+  let i = 0;
+  while (i < matrix.length) {
+    if (matrix[i].every((n) => n)) {
+      matrix.splice(i, 1);
+      matrix.unshift(getEmptyArray(matrix[0].length));
+      i--;
+    }
+
+    i++;
+  }
+
   return matrix;
 };
 
