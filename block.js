@@ -54,18 +54,61 @@ const rotateMatrix = (matrix) => {
 
 const updateBlock = (cf, speed, block, matrix) => {
   if (r.IsKeyPressed(r.KEY_UP)) {
-    const newShape = rotateMatrix(block.shape);
-    const min = Math.min(matrix[0].length, block.col + newShape[0].length);
-    const offset = min - (block.col + newShape[0].length);
+    const rotatedShape = rotateMatrix(block.shape);
+
+    const rowOffset =
+      Math.min(matrix.length, block.row + rotatedShape.length) -
+      (block.row + rotatedShape.length);
+
+    const colOffset =
+      Math.min(matrix[0].length, block.col + rotatedShape[0].length) -
+      (block.col + rotatedShape[0].length);
+
+    const newRow = block.row + rowOffset;
+    const newCol = block.col + colOffset;
+
+    for (let i = newRow; i < rotatedShape.length + newRow; i++) {
+      for (let j = newCol; j < rotatedShape[0].length + newCol; j++) {
+        if (matrix[i][j]) {
+          const rOffset =
+            Math.min(i, newRow + rotatedShape.length) -
+            (newRow + rotatedShape.length);
+
+          const cOffset =
+            Math.min(j, newCol + rotatedShape[0].length) -
+            (newCol + rotatedShape[0].length);
+
+          const tempRow = newRow + rOffset;
+          const tempCol = newCol + cOffset;
+
+          if (tempCol < 0) return block;
+
+          for (let k = tempRow; k < rotatedShape.length + tempRow; k++) {
+            for (let l = tempCol; l < rotatedShape[0].length + tempCol; l++) {
+              if (matrix[k][l]) return block;
+            }
+          }
+
+          return {
+            row: newRow + rOffset,
+            col: newCol + cOffset,
+            shape: rotatedShape,
+          };
+        }
+      }
+    }
 
     return {
-      ...block,
-      col: block.col + offset,
-      shape: newShape,
+      col: newCol,
+      row: newRow,
+      shape: rotatedShape,
     };
   }
 
-  if (cf % speed === 0 && shouldMoveDown(block, matrix)) {
+  if (
+    (cf % speed === 0 || r.IsKeyPressed(r.KEY_DOWN)) &&
+    shouldMoveDown(block, matrix)
+  ) {
     block.row += 1;
   }
 
@@ -81,9 +124,14 @@ const drawBlock = (block, size) => {
   for (let i = 0; i < shape.length; i++) {
     for (let j = 0; j < shape[0].length; j++) {
       if (shape[i][j] === 1) {
-        const x = (j + col) * size;
-        const y = (i + row) * size;
-        r.DrawRectangle(x, y, size, size, r.BLUE);
+        const rec = {
+          x: (j + col) * size,
+          y: (i + row) * size,
+          width: size,
+          height: size,
+        };
+
+        r.DrawRectangleRec(rec, r.BLUE);
       }
     }
   }

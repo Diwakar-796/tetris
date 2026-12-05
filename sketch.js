@@ -17,29 +17,37 @@ const setup = () => {
     title: "tetris",
   };
 
-  const size = 50;
   const grid = {
-    rows: 10,
-    cols: 10,
+    rows: 15,
+    cols: 15,
   };
+
+  const size = window.width / grid.rows;
 
   const speed = 60;
   const matrix = getEmptyMatrix(grid.rows, grid.cols);
 
   const block = {
-    shape: [[1, 1, 1, 1]],
+    shape: [[1, 1, 1, 1, 1, 1, 1]],
     row: 0,
     col: 4,
   };
 
+  const isPause = false;
+
   createWindow(window);
 
-  const world = { window, size, grid, speed, matrix, block };
+  const world = { window, size, grid, speed, matrix, block, isPause };
   return world;
 };
 
 const update = (world) => {
   const { speed, matrix, block, cf } = world;
+
+  if (r.IsKeyPressed(r.KEY_P) || r.IsKeyPressed(r.KEY_SPACE)) {
+    world.isPause = !world.isPause;
+  }
+  if (world.isPause) return;
 
   world.block = updateBlock(cf, speed, block, matrix);
   if (!shouldMoveDown(block, matrix)) {
@@ -47,8 +55,8 @@ const update = (world) => {
 
     world.block = {
       shape: [
-        [0, 1, 0],
         [1, 1, 1],
+        [0, 1, 0],
       ],
       row: 0,
       col: 4,

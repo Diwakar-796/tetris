@@ -36,9 +36,14 @@ const drawMatrix = (matrix, size) => {
   for (let col = 0; col < matrix.length; col++) {
     for (let row = 0; row < matrix[0].length; row++) {
       if (matrix[col][row]) {
-        const x = row * size;
-        const y = col * size;
-        r.DrawRectangle(x, y, size, size, r.RED);
+        const rec = {
+          x: row * size,
+          y: col * size,
+          width: size,
+          height: size,
+        };
+
+        r.DrawRectangleRec(rec, r.RED);
       }
     }
   }
