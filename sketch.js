@@ -1,6 +1,11 @@
 const r = require("raylib");
 const { drawGrid } = require("./grid.js");
-const { getEmptyMatrix, updateMatrix, drawMatrix } = require("./matrix.js");
+const {
+  getEmptyMatrix,
+  updateMatrix,
+  drawMatrix,
+  isRowFull,
+} = require("./matrix.js");
 const {
   getRandomBlock,
   updateBlock,
@@ -56,18 +61,26 @@ const setup = () => {
 };
 
 const update = (world) => {
-  const { speed, matrix, block, row, col, cf } = world;
+  const { speed, grid, matrix, block, row, col, cf } = world;
+
+  if (r.IsKeyPressed(r.KEY_R)) {
+    world.matrix = getEmptyMatrix(grid.rows, grid.cols);
+    world.block = getRandomBlock(row, col);
+    world.isGameOver = false;
+    return;
+  }
 
   if (world.isGameOver) return;
+
+  world.matrix = isRowFull(matrix);
 
   world.block = updateBlock(cf, speed, block, matrix);
   if (!shouldMoveDown(block, matrix)) {
     world.matrix = updateMatrix(block, matrix);
-
     world.block = getRandomBlock(row, col);
   }
 
-  if (matrix[0].some((n) => n)) world.isGameOver = true;
+  if (matrix[0].some((n) => n.state)) world.isGameOver = true;
 };
 
 const drawIsGameOver = (isGameOver) => {
@@ -77,10 +90,8 @@ const drawIsGameOver = (isGameOver) => {
 const draw = (world) => {
   const { window, size, grid, matrix, block } = world;
 
-  const bgColor = { r: 50, g: 50, b: 50, a: 150 };
-
   r.BeginDrawing();
-  r.ClearBackground(bgColor);
+  r.ClearBackground({ r: 18, g: 20, b: 28, a: 255 });
 
   drawMatrix(matrix, size);
   drawBlock(block, size);
