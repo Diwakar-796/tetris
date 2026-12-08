@@ -72,6 +72,9 @@ const update = (world) => {
 
   if (world.isGameOver) return;
 
+  if (r.IsKeyPressed(r.KEY_SPACE)) world.isPause = !world.isPause;
+  if (world.isPause) return;
+
   world.matrix = isRowFull(matrix);
 
   world.block = updateBlock(cf, speed, block, matrix);
@@ -84,7 +87,10 @@ const update = (world) => {
 };
 
 const drawIsGameOver = (isGameOver) => {
-  if (isGameOver) r.DrawText("Game Over", 100, 100, 40, r.BLACK);
+  if (isGameOver) {
+    r.DrawText("Press R for restart", 50, 350, 40, r.RED);
+    r.DrawText("Game Over", 100, 100, 40, r.RED);
+  }
 };
 
 const draw = (world) => {
@@ -95,7 +101,7 @@ const draw = (world) => {
 
   drawMatrix(matrix, size);
   drawBlock(block, size);
-  drawGrid(grid, size, window);
+  drawGrid(grid, size);
 
   drawIsGameOver(world.isGameOver);
 

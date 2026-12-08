@@ -2,24 +2,24 @@ const r = require("raylib");
 
 const getRandomShape = () => {
   const shapes = [
-    [[1], [1]],
+    // [[1], [1]],
     [[1], [1], [1], [1]],
-    [
-      [1, 1],
-      [1, 1],
-    ],
-    [
-      [1, 1, 1],
-      [0, 1, 0],
-    ],
-    [
-      [1, 1, 0],
-      [0, 1, 1],
-    ],
-    [
-      [1, 1, 1],
-      [0, 0, 1],
-    ],
+    // [
+    //   [1, 1],
+    //   [1, 1],
+    // ],
+    // [
+    //   [1, 1, 1],
+    //   [0, 1, 0],
+    // ],
+    // [
+    //   [1, 1, 0],
+    //   [0, 1, 1],
+    // ],
+    // [
+    //   [1, 1, 1],
+    //   [0, 0, 1],
+    // ],
   ];
 
   const idx = Math.floor(Math.random() * shapes.length);
@@ -94,73 +94,63 @@ const rotateMatrix = (matrix) => {
   return newMatrix;
 };
 
-const getColBound = (matrix, block, rotatedShape) => {
-  for (let i = block.row; i < block.row + rotatedShape.length; i++) {
-    for (let j = block.col; j < block.col + rotatedShape[0].length; j++) {
-      if (matrix[i][j]) return j;
+const calcRightBounds = (block, matrix) => {
+  for (let j = block.col; j < matrix[0].length; j++) {
+    if (matrix[block.row][j].state) return j;
+  }
+
+  return matrix[0].length;
+};
+
+const calcLeftBound = (row, col, rotatedShape, matrix) => {
+  for (let j = col + rotatedShape[0].length - 1; j >= 0; j--) {
+    if (matrix[row + rotatedShape.length - 1][j].state) return j;
+  }
+
+  return 0;
+};
+
+const calcBottomBound = (block, rotatedShape, matrix) => {
+  const upToRight = Math.min(
+    block.col + rotatedShape[0].length,
+    matrix[0].length,
+  );
+
+  for (let i = block.row; i < matrix.length; i++) {
+    for (let j = block.col; j < upToRight; j++) {
+      if (matrix[i][j].state) {
+        return i;
+      }
     }
   }
 
-  return block.col;
+  return matrix.length;
 };
 
 const updateBlock = (cf, speed, block, matrix) => {
   if (r.IsKeyPressed(r.KEY_UP)) {
     const rotatedShape = rotateMatrix(block.shape);
 
-    // const colBound =
-    //   block.col + rotatedShape[0].length > matrix[0].length
-    //     ? matrix[0].length
-    //     : getColBound(matrix, block, rotatedShape);
-
-    const rowOffset =
-      Math.min(matrix.length, block.row + rotatedShape.length) -
-      (block.row + rotatedShape.length);
-
+    const rightBound = calcRightBounds(block, matrix);
     const colOffset =
-      Math.min(matrix[0].length, block.col + rotatedShape[0].length) -
+      Math.min(rightBound, block.col + rotatedShape[0].length) -
       (block.col + rotatedShape[0].length);
 
-    const newRow = block.row + rowOffset;
+    const bottomBound = calcBottomBound(block, rotatedShape, matrix);
+    const rowOffset =
+      Math.min(bottomBound, block.row + rotatedShape.length) -
+      (block.row + rotatedShape.length);
+
     const newCol = block.col + colOffset;
+    const newRow = block.row + rowOffset;
 
-    for (let i = newRow; i < rotatedShape.length + newRow; i++) {
-      for (let j = newCol; j < rotatedShape[0].length + newCol; j++) {
-        if (matrix[i][j].state) {
-          const rOffset =
-            Math.min(i, newRow + rotatedShape.length) -
-            (newRow + rotatedShape.length);
-
-          const cOffset =
-            Math.min(j, newCol + rotatedShape[0].length) -
-            (newCol + rotatedShape[0].length);
-
-          const tempRow = newRow + rOffset;
-          const tempCol = newCol + cOffset;
-
-          if (tempCol < 0) return block;
-          if (tempRow < 0) return block;
-
-          for (let k = tempRow; k < rotatedShape.length + tempRow; k++) {
-            for (let l = tempCol; l < rotatedShape[0].length + tempCol; l++) {
-              if (matrix[k][l].state) return block;
-            }
-          }
-
-          return {
-            ...block,
-            row: newRow + rOffset,
-            col: newCol + cOffset,
-            shape: rotatedShape,
-          };
-        }
-      }
-    }
+    const colLeftBound = calcLeftBound(newRow, newCol, rotatedShape, matrix);
+    if (newCol < colLeftBound) return block;
 
     return {
       ...block,
-      col: newCol,
       row: newRow,
+      col: newCol,
       shape: rotatedShape,
     };
   }
