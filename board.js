@@ -12,7 +12,7 @@ const getEmptyArray = (range) => {
 const getEmptyBoard = (rows, cols) => {
   const board = [];
   for (let i = 0; i < rows; i++) {
-    board[i] = getEmptyArray(cols);
+    board.push(getEmptyArray(cols));
   }
 
   return board;
@@ -37,7 +37,7 @@ const updateBoard = (block, board) => {
   const { shape, row, col } = block;
 
   for (let i = 0; i < shape.length; i++) {
-    for (let j = 0; j < shape[0].length; j++) {
+    for (let j = 0; j < shape[i].length; j++) {
       if (shape[i][j] === 1) {
         board[row + i][col + j] = { state: true, color: block.color };
       }

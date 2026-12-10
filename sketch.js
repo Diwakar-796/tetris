@@ -34,7 +34,7 @@ const setup = () => {
     cols: window.width / size,
   };
 
-  const speed = 20;
+  const speed = size * 0.25;
 
   const board = getEmptyBoard(grid.rows, grid.cols);
 

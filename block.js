@@ -2,7 +2,7 @@ const r = require("raylib");
 
 const getRandomShape = () => {
   const shapes = [
-    [[1], [1]],
+    [[1, 1]],
     [[1], [1], [1], [1]],
     [
       [1, 1],
@@ -66,9 +66,7 @@ const shouldMoveLeft = (block, board) => {
 
   if (col - 1 < 0) return false;
   if (!r.IsKeyPressed(r.KEY_LEFT)) return false;
-  if (!isMovementPossible(shape, board, row, col - 1)) return false;
-
-  return true;
+  return isMovementPossible(shape, board, row, col - 1);
 };
 
 const shouldMoveRight = (block, board) => {
@@ -76,9 +74,7 @@ const shouldMoveRight = (block, board) => {
 
   if (col + shape[0].length + 1 > board[0].length) return false;
   if (!r.IsKeyPressed(r.KEY_RIGHT)) return false;
-  if (!isMovementPossible(shape, board, row, col + 1)) return false;
-
-  return true;
+  return isMovementPossible(shape, board, row, col + 1);
 };
 
 const rotateBoard = (board) => {
@@ -127,23 +123,23 @@ const calcBottomBound = (block, rotatedShape, board) => {
   return board.length;
 };
 
+const calcOffset = (bound, position, length) =>
+  Math.min(bound, position + length) - (position + length);
+
 const rotateBlock = (block, board) => {
   const rotatedShape = rotateBoard(block.shape);
 
   const rightBound = calcRightBounds(block, board);
-  const colOffset =
-    Math.min(rightBound, block.col + rotatedShape[0].length) -
-    (block.col + rotatedShape[0].length);
+  const colOffset = calcOffset(rightBound, block.col, rotatedShape[0].length);
 
   const bottomBound = calcBottomBound(block, rotatedShape, board);
-  const rowOffset =
-    Math.min(bottomBound, block.row + rotatedShape.length) -
-    (block.row + rotatedShape.length);
+  const rowOffset = calcOffset(bottomBound, block.row, rotatedShape.length);
 
   const newCol = block.col + colOffset;
   const newRow = block.row + rowOffset;
 
   const colLeftBound = calcLeftBound(newRow, newCol, rotatedShape, board);
+
   if (newCol < colLeftBound) return block;
 
   return {
