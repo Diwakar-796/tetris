@@ -157,6 +157,12 @@ const rotateBlock = (block, board) => {
 const updateBlock = (cf, speed, block, board) => {
   if (r.IsKeyPressed(r.KEY_UP)) block = rotateBlock(block, board);
 
+  if (r.IsKeyPressed(r.KEY_SPACE)) {
+    while (shouldMoveDown(block, board)) {
+      block.row += 1;
+    }
+  }
+
   if (shouldMoveLeft(block, board)) block.col -= 1;
   if (shouldMoveRight(block, board)) block.col += 1;
 

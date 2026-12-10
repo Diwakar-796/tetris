@@ -74,9 +74,6 @@ const update = (world) => {
 
   if (world.isGameOver) return;
 
-  if (r.IsKeyPressed(r.KEY_SPACE)) world.isPause = !world.isPause;
-  if (world.isPause) return;
-
   world.board = isRowFull(board);
   world.block = updateBlock(cf, speed, block, board);
 
