@@ -1,11 +1,11 @@
 const r = require("raylib");
 const { drawGrid } = require("./grid.js");
 const {
-  getEmptyMatrix,
-  updateMatrix,
-  drawMatrix,
+  getEmptyBoard,
+  updateBoard,
+  drawBoard,
   isRowFull,
-} = require("./matrix.js");
+} = require("./board.js");
 const {
   getRandomBlock,
   updateBlock,
@@ -27,19 +27,20 @@ const setup = () => {
     title: "tetris",
   };
 
-  const grid = {
-    rows: 15,
-    cols: 10,
-  };
-
   const size = 50;
+
+  const grid = {
+    rows: window.height / size,
+    cols: window.width / size,
+  };
 
   const speed = 20;
 
-  const matrix = getEmptyMatrix(grid.rows, grid.cols);
+  const board = getEmptyBoard(grid.rows, grid.cols);
 
   const row = 0;
   const col = Math.floor(grid.cols / 2) - 1;
+  const initPos = { row, col };
   const block = getRandomBlock(row, col);
 
   const isGameOver = false;
@@ -51,9 +52,8 @@ const setup = () => {
     size,
     grid,
     speed,
-    matrix,
-    row,
-    col,
+    board,
+    initPos,
     block,
     isGameOver,
   };
@@ -61,11 +61,13 @@ const setup = () => {
 };
 
 const update = (world) => {
-  const { speed, grid, matrix, block, row, col, cf } = world;
+  const { speed, grid, board, block, initPos, cf } = world;
+
+  if (board[0].some((n) => n.state)) world.isGameOver = true;
 
   if (r.IsKeyPressed(r.KEY_R)) {
-    world.matrix = getEmptyMatrix(grid.rows, grid.cols);
-    world.block = getRandomBlock(row, col);
+    world.board = getEmptyBoard(grid.rows, grid.cols);
+    world.block = getRandomBlock(initPos.row, initPos.col);
     world.isGameOver = false;
     return;
   }
@@ -75,15 +77,13 @@ const update = (world) => {
   if (r.IsKeyPressed(r.KEY_SPACE)) world.isPause = !world.isPause;
   if (world.isPause) return;
 
-  world.matrix = isRowFull(matrix);
+  world.board = isRowFull(board);
+  world.block = updateBlock(cf, speed, block, board);
 
-  world.block = updateBlock(cf, speed, block, matrix);
-  if (!shouldMoveDown(block, matrix)) {
-    world.matrix = updateMatrix(block, matrix);
-    world.block = getRandomBlock(row, col);
+  if (!shouldMoveDown(block, board)) {
+    world.board = updateBoard(block, board);
+    world.block = getRandomBlock(initPos.row, initPos.col);
   }
-
-  if (matrix[0].some((n) => n.state)) world.isGameOver = true;
 };
 
 const drawIsGameOver = (isGameOver) => {
@@ -94,12 +94,12 @@ const drawIsGameOver = (isGameOver) => {
 };
 
 const draw = (world) => {
-  const { window, size, grid, matrix, block } = world;
+  const { size, grid, board, block } = world;
 
   r.BeginDrawing();
   r.ClearBackground({ r: 18, g: 20, b: 28, a: 255 });
 
-  drawMatrix(matrix, size);
+  drawBoard(board, size);
   drawBlock(block, size);
   drawGrid(grid, size);
 

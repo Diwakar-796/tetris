@@ -6,17 +6,17 @@ const drawGrid = (grid, size) => {
 };
 
 const drawHorizontalLines = (grid, size) => {
-  for (let row = 0; row <= grid.rows; row++) {
-    const startPos = { x: 0, y: row * size };
-    const endPos = { x: size * grid.cols, y: row * size };
+  for (let i = 0; i <= grid.rows; i++) {
+    const startPos = { x: 0, y: i * size };
+    const endPos = { x: size * grid.cols, y: i * size };
     r.DrawLineEx(startPos, endPos, 1, { r: 28, g: 32, b: 43, a: 255 });
   }
 };
 
 const drawVerticalLines = (grid, size) => {
-  for (let col = 0; col <= grid.cols; col++) {
-    const startPos = { x: col * size, y: 0 };
-    const endPos = { x: col * size, y: size * grid.rows };
+  for (let i = 0; i <= grid.cols; i++) {
+    const startPos = { x: i * size, y: 0 };
+    const endPos = { x: i * size, y: size * grid.rows };
     r.DrawLineEx(startPos, endPos, 1, { r: 28, g: 32, b: 43, a: 255 });
   }
 };

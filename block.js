@@ -42,11 +42,11 @@ const getRandomBlock = (row, col) => {
   return { row, col, shape, color };
 };
 
-const isMovementPossible = (shape, matrix, row, col) => {
+const isMovementPossible = (shape, board, row, col) => {
   for (let i = 0; i < shape.length; i++) {
     for (let j = 0; j < shape[0].length; j++) {
       if (shape[i][j] === 1) {
-        if (matrix[row + i][col + j].state) return false;
+        if (board[row + i][col + j].state) return false;
       }
     }
   }
@@ -54,115 +54,117 @@ const isMovementPossible = (shape, matrix, row, col) => {
   return true;
 };
 
-const shouldMoveDown = (block, matrix) => {
+const shouldMoveDown = (block, board) => {
   return (
-    matrix.length > block.shape.length + block.row &&
-    isMovementPossible(block.shape, matrix, block.row + 1, block.col)
+    board.length > block.shape.length + block.row &&
+    isMovementPossible(block.shape, board, block.row + 1, block.col)
   );
 };
 
-const shouldMoveLeft = (block, matrix) => {
+const shouldMoveLeft = (block, board) => {
   const { shape, row, col } = block;
 
   if (col - 1 < 0) return false;
   if (!r.IsKeyPressed(r.KEY_LEFT)) return false;
-  if (!isMovementPossible(shape, matrix, row, col - 1)) return false;
+  if (!isMovementPossible(shape, board, row, col - 1)) return false;
 
   return true;
 };
 
-const shouldMoveRight = (block, matrix) => {
+const shouldMoveRight = (block, board) => {
   const { shape, row, col } = block;
 
-  if (col + shape[0].length + 1 > matrix[0].length) return false;
+  if (col + shape[0].length + 1 > board[0].length) return false;
   if (!r.IsKeyPressed(r.KEY_RIGHT)) return false;
-  if (!isMovementPossible(shape, matrix, row, col + 1)) return false;
+  if (!isMovementPossible(shape, board, row, col + 1)) return false;
 
   return true;
 };
 
-const rotateMatrix = (matrix) => {
-  const newMatrix = [];
-  for (let i = 0; i < matrix[0].length; i++) {
+const rotateBoard = (board) => {
+  const newboard = [];
+  for (let i = 0; i < board[0].length; i++) {
     const arr = [];
-    for (let j = 0; j < matrix.length; j++) {
-      arr.push(matrix[matrix.length - j - 1][i]);
+    for (let j = 0; j < board.length; j++) {
+      arr.push(board[board.length - j - 1][i]);
     }
-    newMatrix.push(arr);
+    newboard.push(arr);
   }
 
-  return newMatrix;
+  return newboard;
 };
 
-const calcRightBounds = (block, matrix) => {
-  for (let j = block.col; j < matrix[0].length; j++) {
-    if (matrix[block.row][j].state) return j;
+const calcRightBounds = (block, board) => {
+  for (let j = block.col; j < board[0].length; j++) {
+    if (board[block.row][j].state) return j;
   }
 
-  return matrix[0].length;
+  return board[0].length;
 };
 
-const calcLeftBound = (row, col, rotatedShape, matrix) => {
+const calcLeftBound = (row, col, rotatedShape, board) => {
   for (let j = col + rotatedShape[0].length - 1; j >= 0; j--) {
-    if (matrix[row + rotatedShape.length - 1][j].state) return j;
+    if (board[row + rotatedShape.length - 1][j].state) return j;
   }
 
   return 0;
 };
 
-const calcBottomBound = (block, rotatedShape, matrix) => {
+const calcBottomBound = (block, rotatedShape, board) => {
   const upToRight = Math.min(
     block.col + rotatedShape[0].length,
-    matrix[0].length,
+    board[0].length,
   );
 
-  for (let i = block.row; i < matrix.length; i++) {
+  for (let i = block.row; i < board.length; i++) {
     for (let j = block.col; j < upToRight; j++) {
-      if (matrix[i][j].state) {
+      if (board[i][j].state) {
         return i;
       }
     }
   }
 
-  return matrix.length;
+  return board.length;
 };
 
-const updateBlock = (cf, speed, block, matrix) => {
-  if (r.IsKeyPressed(r.KEY_UP)) {
-    const rotatedShape = rotateMatrix(block.shape);
+const rotateBlock = (block, board) => {
+  const rotatedShape = rotateBoard(block.shape);
 
-    const rightBound = calcRightBounds(block, matrix);
-    const colOffset =
-      Math.min(rightBound, block.col + rotatedShape[0].length) -
-      (block.col + rotatedShape[0].length);
+  const rightBound = calcRightBounds(block, board);
+  const colOffset =
+    Math.min(rightBound, block.col + rotatedShape[0].length) -
+    (block.col + rotatedShape[0].length);
 
-    const bottomBound = calcBottomBound(block, rotatedShape, matrix);
-    const rowOffset =
-      Math.min(bottomBound, block.row + rotatedShape.length) -
-      (block.row + rotatedShape.length);
+  const bottomBound = calcBottomBound(block, rotatedShape, board);
+  const rowOffset =
+    Math.min(bottomBound, block.row + rotatedShape.length) -
+    (block.row + rotatedShape.length);
 
-    const newCol = block.col + colOffset;
-    const newRow = block.row + rowOffset;
+  const newCol = block.col + colOffset;
+  const newRow = block.row + rowOffset;
 
-    const colLeftBound = calcLeftBound(newRow, newCol, rotatedShape, matrix);
-    if (newCol < colLeftBound) return block;
+  const colLeftBound = calcLeftBound(newRow, newCol, rotatedShape, board);
+  if (newCol < colLeftBound) return block;
 
-    return {
-      ...block,
-      row: newRow,
-      col: newCol,
-      shape: rotatedShape,
-    };
-  }
+  return {
+    ...block,
+    row: newRow,
+    col: newCol,
+    shape: rotatedShape,
+  };
+};
+
+const updateBlock = (cf, speed, block, board) => {
+  if (r.IsKeyPressed(r.KEY_UP)) block = rotateBlock(block, board);
+
+  if (shouldMoveLeft(block, board)) block.col -= 1;
+  if (shouldMoveRight(block, board)) block.col += 1;
 
   if (
     (cf % speed === 0 || r.IsKeyPressed(r.KEY_DOWN)) &&
-    shouldMoveDown(block, matrix)
+    shouldMoveDown(block, board)
   )
     block.row += 1;
-
-  if (shouldMoveLeft(block, matrix)) block.col -= 1;
-  if (shouldMoveRight(block, matrix)) block.col += 1;
 
   return block;
 };
