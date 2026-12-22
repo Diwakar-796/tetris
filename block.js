@@ -139,44 +139,55 @@ const rotateBlock = (block, board) => {
   };
 };
 
-const updateBlock = (cf, speed, block, board) => {
-  if (r.IsKeyPressed(r.KEY_UP)) block = rotateBlock(block, board);
+const createBlock = (initPos) => {
+  let block = getRandomBlock(initPos);
 
-  if (r.IsKeyPressed(r.KEY_SPACE)) {
-    while (shouldMoveDown(block, board)) {
-      block.row += 1;
-    }
-  }
+  return {
+    getBlock: function () {
+      return block;
+    },
 
-  if (shouldMoveLeft(block, board)) block.col -= 1;
-  if (shouldMoveRight(block, board)) block.col += 1;
+    update: function (cf, speed, board) {
+      if (r.IsKeyPressed(r.KEY_UP)) block = rotateBlock(block, board);
 
-  if (
-    (cf % speed === 0 || r.IsKeyPressed(r.KEY_DOWN)) &&
-    shouldMoveDown(block, board)
-  )
-    block.row += 1;
-
-  return block;
-};
-
-const drawBlock = (block, size) => {
-  const { shape, row, col } = block;
-
-  shape.forEach((shapeRow, i) =>
-    shapeRow.forEach((cell, j) => {
-      if (cell) {
-        const rec = {
-          x: (j + col) * size,
-          y: (i + row) * size,
-          width: size,
-          height: size,
-        };
-
-        r.DrawRectangleRec(rec, block.color);
+      if (r.IsKeyPressed(r.KEY_SPACE)) {
+        while (shouldMoveDown(block, board)) {
+          block.row += 1;
+        }
       }
-    }),
-  );
+
+      if (shouldMoveLeft(block, board)) block.col -= 1;
+      if (shouldMoveRight(block, board)) block.col += 1;
+
+      if (
+        (cf % speed === 0 || r.IsKeyPressed(r.KEY_DOWN)) &&
+        shouldMoveDown(block, board)
+      )
+        block.row += 1;
+    },
+
+    draw: function (size) {
+      const { shape, row, col } = block;
+
+      shape.forEach((shapeRow, i) =>
+        shapeRow.forEach((cell, j) => {
+          if (cell) {
+            const rec = {
+              x: (j + col) * size,
+              y: (i + row) * size,
+              width: size,
+              height: size,
+            };
+
+            r.DrawRectangleRec(rec, block.color);
+          }
+        }),
+      );
+    },
+  };
 };
 
-module.exports = { getRandomBlock, updateBlock, drawBlock, shouldMoveDown };
+module.exports = {
+  shouldMoveDown,
+  createBlock,
+};

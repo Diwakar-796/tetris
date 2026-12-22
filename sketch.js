@@ -1,17 +1,7 @@
 const r = require("raylib");
 const { drawGrid } = require("./grid.js");
-const {
-  getEmptyBoard,
-  updateBoard,
-  drawBoard,
-  clearCompletedRows,
-} = require("./board.js");
-const {
-  getRandomBlock,
-  updateBlock,
-  drawBlock,
-  shouldMoveDown,
-} = require("./block.js");
+const { createBoard } = require("./board.js");
+const { createBlock, shouldMoveDown } = require("./block.js");
 
 const createWindow = (window) => {
   r.SetTraceLogLevel(r.LOG_NONE);
@@ -36,10 +26,10 @@ const setup = () => {
 
   const speed = size * 0.25;
 
-  const board = getEmptyBoard(grid.rows, grid.cols);
+  const board = createBoard(grid.rows, grid.cols);
 
   const initPos = { row: 0, col: Math.floor(grid.cols / 2) - 1 };
-  const block = getRandomBlock(initPos);
+  const block = createBlock(initPos);
 
   const isGameOver = false;
 
@@ -61,23 +51,23 @@ const setup = () => {
 const update = (world) => {
   const { speed, grid, board, block, initPos, cf } = world;
 
-  if (board[0].some((n) => n.state)) world.isGameOver = true;
+  if (board.getBoard()[0].some((n) => n.state)) world.isGameOver = true;
 
   if (r.IsKeyPressed(r.KEY_R)) {
-    world.board = getEmptyBoard(grid.rows, grid.cols);
-    world.block = getRandomBlock(initPos);
+    world.board = createBoard(grid.rows, grid.cols);
+    world.block = createBlock(initPos);
     world.isGameOver = false;
     return;
   }
 
   if (world.isGameOver) return;
 
-  world.board = clearCompletedRows(board);
-  world.block = updateBlock(cf, speed, block, board);
+  board.clearCompletedRows();
+  block.update(cf, speed, board.getBoard());
 
-  if (!shouldMoveDown(block, board)) {
-    world.board = updateBoard(block, board);
-    world.block = getRandomBlock(initPos);
+  if (!shouldMoveDown(block.getBlock(), board.getBoard())) {
+    board.update(block.getBlock());
+    world.block = createBlock(initPos);
   }
 };
 
@@ -94,8 +84,8 @@ const draw = (world) => {
   r.BeginDrawing();
   r.ClearBackground({ r: 18, g: 20, b: 28, a: 255 });
 
-  drawBoard(board, size);
-  drawBlock(block, size);
+  board.draw(size);
+  block.draw(size);
   drawGrid(grid, size);
 
   drawIsGameOver(world.isGameOver);
