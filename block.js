@@ -26,7 +26,7 @@ const getRandomShape = () => {
   return shapes[idx];
 };
 
-const getRandomBlock = (row, col) => {
+const getRandomBlock = (initPos) => {
   const pallete = [
     { r: 0, g: 217, b: 255, a: 255 },
     { r: 65, g: 105, b: 225, a: 255 },
@@ -39,50 +39,48 @@ const getRandomBlock = (row, col) => {
 
   const shape = getRandomShape();
   const color = pallete[Math.floor(Math.random() * pallete.length)];
-  return { row, col, shape, color };
+  return { ...initPos, shape, color };
 };
 
-const isMovementPossible = (shape, board, row, col) => {
-  for (let i = 0; i < shape.length; i++) {
-    for (let j = 0; j < shape[0].length; j++) {
-      if (shape[i][j] === 1) {
-        if (board[row + i][col + j].state) return false;
-      }
-    }
-  }
-
-  return true;
-};
+const isMovementPossible = (shape, board, row, col) =>
+  !shape.some((shapeRow, i) =>
+    shapeRow.some((cell, j) => cell === 1 && board[row + i][col + j].state),
+  );
 
 const shouldMoveDown = (block, board) => {
+  const { shape, row, col } = block;
+
   return (
-    board.length > block.shape.length + block.row &&
-    isMovementPossible(block.shape, board, block.row + 1, block.col)
+    board.length > shape.length + row &&
+    isMovementPossible(shape, board, row + 1, col)
   );
 };
 
 const shouldMoveLeft = (block, board) => {
   const { shape, row, col } = block;
 
-  if (col - 1 < 0) return false;
   if (!r.IsKeyPressed(r.KEY_LEFT)) return false;
+  if (col - 1 < 0) return false;
   return isMovementPossible(shape, board, row, col - 1);
 };
 
 const shouldMoveRight = (block, board) => {
   const { shape, row, col } = block;
 
-  if (col + shape[0].length + 1 > board[0].length) return false;
   if (!r.IsKeyPressed(r.KEY_RIGHT)) return false;
+  if (col + shape[0].length + 1 > board[0].length) return false;
   return isMovementPossible(shape, board, row, col + 1);
 };
 
-const rotateBoard = (board) => {
+const rotateMatrix = (matrix) => {
+  // return matrix.map((row, i) =>
+  //   row.map((cell, j) => (matrix[matrix.length - j - 1][i] = cell)),
+  // );
   const newboard = [];
-  for (let i = 0; i < board[0].length; i++) {
+  for (let i = 0; i < matrix[0].length; i++) {
     const arr = [];
-    for (let j = 0; j < board.length; j++) {
-      arr.push(board[board.length - j - 1][i]);
+    for (let j = 0; j < matrix.length; j++) {
+      arr.push(matrix[matrix.length - j - 1][i]);
     }
     newboard.push(arr);
   }
@@ -127,7 +125,7 @@ const calcOffset = (bound, position, length) =>
   Math.min(bound, position + length) - (position + length);
 
 const rotateBlock = (block, board) => {
-  const rotatedShape = rotateBoard(block.shape);
+  const rotatedShape = rotateMatrix(block.shape);
 
   const rightBound = calcRightBounds(block, board);
   const colOffset = calcOffset(rightBound, block.col, rotatedShape[0].length);
@@ -139,7 +137,6 @@ const rotateBlock = (block, board) => {
   const newRow = block.row + rowOffset;
 
   const colLeftBound = calcLeftBound(newRow, newCol, rotatedShape, board);
-
   if (newCol < colLeftBound) return block;
 
   return {

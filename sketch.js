@@ -4,7 +4,7 @@ const {
   getEmptyBoard,
   updateBoard,
   drawBoard,
-  isRowFull,
+  clearCompletedRows,
 } = require("./board.js");
 const {
   getRandomBlock,
@@ -38,10 +38,8 @@ const setup = () => {
 
   const board = getEmptyBoard(grid.rows, grid.cols);
 
-  const row = 0;
-  const col = Math.floor(grid.cols / 2) - 1;
-  const initPos = { row, col };
-  const block = getRandomBlock(row, col);
+  const initPos = { row: 0, col: Math.floor(grid.cols / 2) - 1 };
+  const block = getRandomBlock(initPos);
 
   const isGameOver = false;
 
@@ -67,19 +65,19 @@ const update = (world) => {
 
   if (r.IsKeyPressed(r.KEY_R)) {
     world.board = getEmptyBoard(grid.rows, grid.cols);
-    world.block = getRandomBlock(initPos.row, initPos.col);
+    world.block = getRandomBlock(initPos);
     world.isGameOver = false;
     return;
   }
 
   if (world.isGameOver) return;
 
-  world.board = isRowFull(board);
+  world.board = clearCompletedRows(board);
   world.block = updateBlock(cf, speed, block, board);
 
   if (!shouldMoveDown(block, board)) {
     world.board = updateBoard(block, board);
-    world.block = getRandomBlock(initPos.row, initPos.col);
+    world.block = getRandomBlock(initPos);
   }
 };
 

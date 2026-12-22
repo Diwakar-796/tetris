@@ -1,33 +1,20 @@
 const r = require("raylib");
 
-const getEmptyArray = (range) => {
-  const arr = [];
-  for (let i = 0; i < range; i++) {
-    arr.push({ state: false, color: r.BLACK });
-  }
+const getEmptyArray = (range) =>
+  Array.from({ length: range }, () => ({
+    state: false,
+    color: r.BLACK,
+  }));
 
-  return arr;
-};
+const getEmptyBoard = (rows, cols) =>
+  Array.from({ length: rows }, () => getEmptyArray(cols));
 
-const getEmptyBoard = (rows, cols) => {
-  const board = [];
-  for (let i = 0; i < rows; i++) {
-    board.push(getEmptyArray(cols));
-  }
-
-  return board;
-};
-
-const isRowFull = (board) => {
-  let i = 0;
-  while (i < board.length) {
-    if (board[i].every((n) => n.state)) {
+const clearCompletedRows = (board) => {
+  for (let i = board.length - 1; i >= 0; i--) {
+    if (board[i].every((cell) => cell.state)) {
       board.splice(i, 1);
       board.unshift(getEmptyArray(board[0].length));
-      i--;
-      continue;
     }
-    i++;
   }
 
   return board;
@@ -69,5 +56,5 @@ module.exports = {
   getEmptyBoard,
   updateBoard,
   drawBoard,
-  isRowFull,
+  clearCompletedRows,
 };
