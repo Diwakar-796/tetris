@@ -1,7 +1,7 @@
 const r = require("raylib");
 
-const getEmptyArray = (range) =>
-  Array.from({ length: range }, () => ({
+const getEmptyArray = (length) =>
+  Array.from({ length }, () => ({
     state: false,
     color: r.BLACK,
   }));
@@ -23,8 +23,8 @@ const clearCompletedRows = (board) => {
 const updateBoard = (block, board) => {
   const { shape, row, col } = block;
 
-  shape.map((r, i) =>
-    r.map((cell, j) => {
+  shape.map((shapeRow, i) =>
+    shapeRow.map((cell, j) => {
       if (cell) board[row + i][col + j] = { state: true, color: block.color };
     }),
   );

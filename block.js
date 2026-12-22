@@ -44,7 +44,7 @@ const getRandomBlock = (initPos) => {
 
 const isMovementPossible = (shape, board, row, col) =>
   !shape.some((shapeRow, i) =>
-    shapeRow.some((cell, j) => cell === 1 && board[row + i][col + j].state),
+    shapeRow.some((cell, j) => cell && board[row + i][col + j].state),
   );
 
 const shouldMoveDown = (block, board) => {
@@ -72,21 +72,13 @@ const shouldMoveRight = (block, board) => {
   return isMovementPossible(shape, board, row, col + 1);
 };
 
-const rotateMatrix = (matrix) => {
-  // return matrix.map((row, i) =>
-  //   row.map((cell, j) => (matrix[matrix.length - j - 1][i] = cell)),
-  // );
-  const newboard = [];
-  for (let i = 0; i < matrix[0].length; i++) {
-    const arr = [];
-    for (let j = 0; j < matrix.length; j++) {
-      arr.push(matrix[matrix.length - j - 1][i]);
-    }
-    newboard.push(arr);
-  }
-
-  return newboard;
-};
+const rotateMatrix = (matrix) =>
+  Array.from({ length: matrix[0].length }, (_, row) =>
+    Array.from(
+      { length: matrix.length },
+      (_, col) => matrix[matrix.length - col - 1][row],
+    ),
+  );
 
 const calcRightBounds = (block, board) => {
   for (let j = block.col; j < board[0].length; j++) {
@@ -171,9 +163,9 @@ const updateBlock = (cf, speed, block, board) => {
 const drawBlock = (block, size) => {
   const { shape, row, col } = block;
 
-  for (let i = 0; i < shape.length; i++) {
-    for (let j = 0; j < shape[0].length; j++) {
-      if (shape[i][j] === 1) {
+  shape.forEach((shapeRow, i) =>
+    shapeRow.forEach((cell, j) => {
+      if (cell) {
         const rec = {
           x: (j + col) * size,
           y: (i + row) * size,
@@ -183,8 +175,8 @@ const drawBlock = (block, size) => {
 
         r.DrawRectangleRec(rec, block.color);
       }
-    }
-  }
+    }),
+  );
 };
 
 module.exports = { getRandomBlock, updateBlock, drawBlock, shouldMoveDown };
